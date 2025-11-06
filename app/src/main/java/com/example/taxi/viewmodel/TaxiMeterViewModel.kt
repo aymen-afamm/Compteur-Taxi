@@ -1,8 +1,6 @@
 package com.example.taxi.viewmodel
 
 
-
-
 import android.app.Application
 import android.location.Location
 import androidx.lifecycle.AndroidViewModel

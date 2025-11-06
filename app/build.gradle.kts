@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.taxi"
-        minSdk = 24
+        minSdk = 26           // Android 8.0 Oreo
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -51,7 +51,7 @@ dependencies {
     implementation("com.google.android.material:material:1.10.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
-    // Lifecycle (ViewModel, LiveData, Runtime) - pour viewModelScope
+    // Lifecycle (ViewModel, LiveData, Runtime) - viewModelScope inclus
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.6.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
@@ -74,6 +74,7 @@ dependencies {
 
     // Notifications & WorkManager
     implementation("androidx.work:work-runtime-ktx:2.9.0")
+    implementation(libs.androidx.lifecycle.viewmodel.android)
 
     // Tests
     testImplementation("junit:junit:4.13.2")

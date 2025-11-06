@@ -1,6 +1,5 @@
 package com.example.taxi.viewmodel
 
-
 import android.app.Application
 import android.location.Location
 import androidx.lifecycle.AndroidViewModel
@@ -13,6 +12,7 @@ import com.example.taxi.repository.LocationRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class TaxiMeterViewModel(application: Application) : AndroidViewModel(application) {
@@ -68,8 +68,8 @@ class TaxiMeterViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun startTimeTracking() {
         timeJob = viewModelScope.launch {
-            while (_tripData.value?.isActive == true) {
-                delay(1000L) // Update every second
+            while (isActive && _tripData.value?.isActive == true) {
+                delay(1000L)
                 updateTime()
             }
         }
@@ -80,7 +80,7 @@ class TaxiMeterViewModel(application: Application) : AndroidViewModel(applicatio
         if (!trip.isActive) return
 
         lastLocation?.let { last ->
-            val distance = last.distanceTo(newLocation) / 1000.0 // Convert to km
+            val distance = last.distanceTo(newLocation) / 1000.0 // Convertir en km
             trip.distanceInKm += distance
             trip.totalFare = trip.calculateFare()
             _tripData.value = trip
@@ -94,7 +94,7 @@ class TaxiMeterViewModel(application: Application) : AndroidViewModel(applicatio
         if (!trip.isActive || trip.startTime == 0L) return
 
         val elapsedMillis = System.currentTimeMillis() - trip.startTime
-        trip.timeInMinutes = elapsedMillis / 60000.0 // Convert to minutes
+        trip.timeInMinutes = elapsedMillis / 60000.0
         trip.totalFare = trip.calculateFare()
         _tripData.value = trip
     }

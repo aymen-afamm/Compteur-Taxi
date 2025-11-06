@@ -1,8 +1,7 @@
 package com.example.taxi.repository
 
-
 import android.annotation.SuppressLint
-import android.content.Context
+import android.app.Application
 import android.location.Location
 import android.os.Looper
 import com.google.android.gms.location.*
@@ -10,19 +9,19 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-class LocationRepository(context: Context) {
+class LocationRepository(private val application: Application) {
 
     private val fusedLocationClient: FusedLocationProviderClient =
-        LocationServices.getFusedLocationProviderClient(context)
+        LocationServices.getFusedLocationProviderClient(application)
 
     @SuppressLint("MissingPermission")
-    fun getLocationUpdates(intervalMillis: Long = 5000L): Flow<Location> = callbackFlow {
+    fun getLocationUpdates(): Flow<Location> = callbackFlow {
         val locationRequest = LocationRequest.Builder(
             Priority.PRIORITY_HIGH_ACCURACY,
-            intervalMillis
+            2000L // Mise à jour toutes les 2 secondes
         ).apply {
-            setMinUpdateIntervalMillis(intervalMillis / 2)
-            setMaxUpdateDelayMillis(intervalMillis)
+            setMinUpdateIntervalMillis(1000L)
+            setWaitForAccurateLocation(false)
         }.build()
 
         val locationCallback = object : LocationCallback() {
@@ -54,11 +53,7 @@ class LocationRepository(context: Context) {
     }
 }
 
-// Extension function for Task<Location>
+// Extension function pour await sur Task
 suspend fun <T> com.google.android.gms.tasks.Task<T>.await(): T? {
-    return try {
-        kotlinx.coroutines.tasks.await(this)
-    } catch (e: Exception) {
-        null
-    }
+    return kotlinx.coroutines.tasks.await(this)
 }
